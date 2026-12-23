@@ -1,0 +1,115 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#202124"><meta name="description" content="Simulador de mensajes de demostración"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Mensajes</title>
+<style>
+*{box-sizing:border-box}
+html,body{width:100%;min-height:100%;margin:0;background:#202124}
+body{color:#e8eaed;font-family:Roboto,"Arial",sans-serif;font-size:16px}
+.app{width:100%;max-width:720px;margin:0 auto;min-height:100dvh;height:100dvh;display:flex;flex-direction:column;background:#121212;overflow:hidden}
+.header,.chathead{background:#202124}
+.header{height:clamp(76px,19.1vw,150px);min-height:clamp(76px,19.1vw,150px);display:flex;align-items:center;padding:0 4.5%;gap:3.5%}
+.brand{font-size:clamp(23px,5.1vw,39px);flex:1;letter-spacing:-.5px;white-space:nowrap}
+.k{width:clamp(48px,9vw,70px);height:clamp(48px,9vw,70px);border:0;border-radius:50%;background:#287d32;color:white;font-size:clamp(23px,4.2vw,32px)}
+.screen{display:none;flex:1;min-height:0;flex-direction:column}.screen.active{display:flex}
+.list{flex:1;min-height:0;overflow-y:auto;padding:clamp(6px,1.3vw,10px) 0 90px;background:#121212;border-radius:clamp(26px,5vw,38px) clamp(26px,5vw,38px) 0 0}
+.contact{display:flex;align-items:center;gap:4.4%;padding:clamp(12px,2.5vw,20px) 4.4%;min-height:clamp(88px,22.2vw,175px);cursor:pointer}
+.avatar{width:clamp(57px,14.5vw,114px);height:clamp(57px,14.5vw,114px);border-radius:50%;display:grid;place-items:center;flex:none;color:#171717;font-size:clamp(30px,6.4vw,50px)}
+.avatar svg{width:72%;fill:#202124}.info{flex:1;min-width:0}
+.name{font-size:clamp(17px,3.8vw,29px);font-weight:600;margin-bottom:clamp(5px,1.2vw,9px);color:#e8eaed}
+.preview,.when{font-size:clamp(13px,3.2vw,24px);color:#bdc1c6}.preview{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.when{align-self:flex-start;margin-top:clamp(8px,1.8vw,14px);white-space:nowrap}
+.fab{position:fixed;bottom:clamp(24px,6vw,46px);right:max(22px,calc((100vw - 660px)/2));background:#0b57d0;color:white;border:0;border-radius:26px;padding:clamp(17px,3.8vw,29px) clamp(22px,4.5vw,34px);font-size:clamp(16px,3.4vw,25px);box-shadow:0 2px 5px #0005}
+.chathead{height:clamp(72px,18vw,132px);min-height:clamp(72px,18vw,132px);display:flex;align-items:center;padding:0 4%;gap:3%}
+.back,.more{background:none;border:0;color:white;font-size:clamp(30px,6vw,44px)}
+.chathead .avatar{width:clamp(48px,10vw,76px);height:clamp(48px,10vw,76px)}
+.chatname{font-size:clamp(20px,4.2vw,31px);flex:1}
+.chatbody{padding:14px 4% 0;flex:1;min-height:0;overflow:auto;background:#121212;display:flex;flex-direction:column}
+.date{text-align:center;color:#9aa0a6;font-size:clamp(13px,2.4vw,18px);margin:clamp(24px,4vw,30px) 0 20px}
+.message{display:flex;flex-direction:column;align-items:flex-start;width:fit-content;max-width:88%;margin:10px 0 15px}
+.bubble{background:#303134;color:#e8eaed;border-radius:22px 22px 22px 6px;padding:13px 16px;margin:0;max-width:100%;line-height:1.48;font-size:clamp(16px,3.2vw,24px);white-space:pre-wrap;overflow-wrap:anywhere}
+.message.outgoing{align-self:flex-end;align-items:flex-end}.message.outgoing .bubble{background:#0b57d0;color:#fff;border-radius:22px 22px 6px 22px}.composer{display:flex;align-items:center;gap:10px;padding:12px 4%;background:#121212;flex:none}.composer input{flex:1;min-width:0;border:0;outline:0;border-radius:26px;background:#303134;color:#fff;padding:15px 18px;font:inherit;font-size:16px}.composer button{border:0;border-radius:50%;width:48px;height:48px;background:#0b57d0;color:#fff;font-size:22px}.time{align-self:flex-end;text-align:right;color:#9aa0a6;font-size:clamp(11px,2vw,15px);margin-top:4px;padding:0 4px}
+.chat-spacer{flex:1;min-height:30px}
+.notice{background:#202124;border-radius:30px 30px 0 0;padding:clamp(22px,4vw,30px) clamp(20px,4vw,30px);color:#ddd;line-height:1.6;margin-top:auto;flex:none;width:100%;font-size:clamp(14px,2.7vw,20px)}
+.notice u{color:#a8c7fa}
+.modalbg{position:fixed;inset:0;background:#000b;z-index:10;display:grid;place-items:center;padding:20px}
+.modal{width:min(100%,390px);background:#252529;border-radius:22px;padding:24px;box-shadow:0 16px 50px #0009}
+.modal h2{font-size:20px;margin:0 0 10px}.modal p,.small{color:#c5c5ca;line-height:1.45;font-size:13px}
+.modal input,.modal textarea,.modal select{width:100%;background:#171719;color:white;border:1px solid #555;border-radius:12px;padding:13px;font:inherit;margin:7px 0 12px}
+.modal textarea{min-height:100px}.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
+.btn{border:0;border-radius:22px;padding:12px 18px;background:#a8c7fa;color:#10233e;font-weight:bold}.secondary{background:#414148;color:white}
+.toast{position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:20;background:#303134;border-radius:18px;padding:14px 18px;box-shadow:0 5px 20px #0009;width:min(92%,420px);font-size:14px}
+.toast b{display:block;margin-bottom:5px}
+@media(max-width:420px){.header{padding:0 17px;gap:15px}.brand{font-size:23px}.contact{gap:16px;padding-left:17px;padding-right:17px}.name{font-size:17px}.preview,.when{font-size:13px}.fab{right:22px;bottom:24px;padding:17px 22px}.bubble{font-size:16px}}
+</style></head><body><main class="app">
+<section id="home" class="screen active"><header class="header"><div class="brand">Mensajes de Google</div><span style="font-size:27px">⌕</span><button class="k" id="secret">K</button></header><div class="list" id="contacts"></div><button class="fab" id="newchat">▢ &nbsp; Iniciar chat</button></section>
+<section id="chat" class="screen"><header class="chathead"><button class="back" id="back">‹</button><div class="avatar" id="chatavatar"></div><div class="chatname" id="chatname"></div><button class="more">⋮</button></header><div class="chatbody" id="chatbody"></div></section></main><div id="modal"></div><div id="toast"></div>
+<script>
+const seed=[["Tía Rosa","#f79436",1],["Abuelo Manuel","#f6c832",1],["Prima Daniela","#ec5ab5",0],["Tío Ernesto","#f6c832",0],["Madrina Laura","#a64de6",0],["Primo Javier","#ec5ab5",0],["Familia García","#f79436",1],["Tía Carmen","#a64de6",0]];
+let people=JSON.parse(localStorage.getItem("sms_demo_people")||"null")||seed.map(([name,color,generic])=>({name,color,generic:!!generic,messages:[],noReply:["Tía Rosa","Abuelo Manuel","Familia García"].includes(name)}));
+let current=0,timer=null,audioCtx=null;const $=id=>document.getElementById(id);
+
+// El navegador exige una interacción del usuario para habilitar audio.
+// Se prepara el audio al programar el mensaje y se reproduce al recibirlo.
+function unlockMessageAudio(){
+  try{
+    const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+    if(!AudioContextClass)return;
+    if(!audioCtx)audioCtx=new AudioContextClass();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+  }catch(e){}
+}
+function playMessageBeep(){
+  try{
+    if(!audioCtx)return;
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    const now=audioCtx.currentTime;
+    // Aviso doble de dos tonos limpios y brillantes, con estilo de notificación móvil.
+    [{at:0,f:1046.5,d:.16},{at:.19,f:1318.5,d:.22}].forEach(note=>{
+      const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+      osc.type="sine";osc.frequency.setValueAtTime(note.f,now+note.at);
+      gain.gain.setValueAtTime(.0001,now+note.at);
+      gain.gain.exponentialRampToValueAtTime(.24,now+note.at+.012);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+note.at+note.d);
+      osc.connect(gain);gain.connect(audioCtx.destination);
+      osc.start(now+note.at);osc.stop(now+note.at+note.d+.02);
+    });
+  }catch(e){}
+}
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const avatar=p=>p.generic?'<svg viewBox="0 0 48 48"><circle cx="24" cy="15" r="9"/><path d="M6 43c1-11 8-16 18-16s17 5 18 16z"/></svg>':esc(p.name[0].toUpperCase());
+function save(){localStorage.setItem("sms_demo_people",JSON.stringify(people))}
+function renderList(){
+  const ordered=people.map((p,i)=>({p,i})).sort((a,b)=>(b.p.lastActivityAt||b.p.lastReceivedAt||0)-(a.p.lastActivityAt||a.p.lastReceivedAt||0));
+  $("contacts").innerHTML=ordered.map(({p,i})=>`<div class="contact" data-i="${i}"><div class="avatar" style="background:${p.color}">${avatar(p)}</div><div class="info"><div class="name">${esc(p.name)}</div><div class="preview">${esc(p.messages.at(-1)?.text||"")}</div></div><div class="when">${p.lastReceivedAt?"Ahora":""}</div></div>`).join("");
+  document.querySelectorAll(".contact").forEach(x=>x.onclick=()=>openChat(+x.dataset.i));
+}function openChat(i){current=i;$("home").classList.remove("active");$("chat").classList.add("active");let p=people[i];$("chatavatar").style.background=p.color;$("chatavatar").innerHTML=avatar(p);$("chatname").textContent=p.name;renderChat()}
+function renderChat(){
+  let p=people[current];
+  const messages=p.messages.map(m=>`<div class="message ${m.direction==="out"?"outgoing":""}"><div class="bubble">${esc(m.text)}</div><div class="time">${esc(m.time)}</div></div>`).join("");
+  $("composer")?.remove();
+  const composer=p.noReply?"":'<form class="composer" id="composer"><input id="replyText" autocomplete="off" placeholder="Mensaje de texto"><button type="submit" aria-label="Enviar">➤</button></form>';
+  $("chatbody").innerHTML='<div class="date">Hoy</div>'+messages+'<div class="chat-spacer"></div>'+(p.noReply?'<div class="notice">El remitente no puede aceptar respuestas.<br>Comunícate directamente con esa persona. <u>Más información</u></div>':"");
+  if(composer){$("chat").insertAdjacentHTML("beforeend",composer);$("composer").onsubmit=sendReply;}
+  $("chatbody").scrollTop=$("chatbody").scrollHeight;
+}$("back").onclick=()=>{$("chat").classList.remove("active");$("home").classList.add("active");$("composer")?.remove();renderList()};
+function sendReply(ev){
+  ev.preventDefault();
+  const input=$("replyText"),text=input.value.trim();
+  if(!text)return;
+  const p=people[current];
+  if(p.noReply)return;
+  const time=new Date().toLocaleTimeString("es",{hour:"numeric",minute:"2-digit"});
+  p.messages.push({text,time,direction:"out"});
+  p.lastActivityAt=Date.now();
+  save();renderChat();renderList();
+}
+function show(html){$("modal").innerHTML=`<div class="modalbg"><div class="modal">${html}</div></div>`}function close(){ $("modal").innerHTML=""}
+function password(){return localStorage.getItem("sms_demo_password")}
+$("secret").onclick=()=>{if(!password()){show('<h2>Crear contraseña privada</h2><p>Configura la clave para abrir el panel de control.</p><input id="p1" type="password" placeholder="Nueva contraseña"><input id="p2" type="password" placeholder="Repite la contraseña"><div class="actions"><button class="btn" id="savep">Guardar</button></div>');$("savep").onclick=()=>{let a=$("p1").value;if(a.length<4||a!==$("p2").value)return alert("Debe tener 4 caracteres o más y coincidir.");localStorage.setItem("sms_demo_password",a);close();login()}}else login()};
+function login(){show('<h2>Acceso privado</h2><p>Introduce tu contraseña.</p><input id="pass" type="password" placeholder="Contraseña"><div class="actions"><button class="btn secondary" id="cancel">Cancelar</button><button class="btn" id="enter">Entrar</button></div>');$("cancel").onclick=close;$("enter").onclick=()=>{if($("pass").value===password()){close();admin()}else alert("Contraseña incorrecta")}}
+function admin(){show(`<h2>Panel de control</h2><p>Programa mensajes para los contactos ficticios. Aparecerán después de 40 segundos.</p><label class="small">CONTACTO</label><select id="target">${people.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join("")}</select><label class="small">MENSAJE</label><textarea id="msg" placeholder="Escribe un mensaje..."></textarea><p class="small">Entrega automática: 40 segundos.</p><div class="actions"><button class="btn secondary" id="close">Cerrar</button><button class="btn" id="send">Programar · 40 s</button></div><div class="actions"><button class="btn secondary" id="addfriend">Añadir amigo ficticio</button><button class="btn secondary" id="change">Cambiar contraseña</button></div>`);$("close").onclick=close;$("send").onclick=()=>{let t=$("msg").value.trim(),i=+$("target").value;if(!t)return alert("Escribe un mensaje.");close();schedule(i,t)};$("addfriend").onclick=addFictionalFriend;$("change").onclick=()=>{show('<h2>Cambiar contraseña</h2><input id="old" type="password" placeholder="Contraseña actual"><input id="next" type="password" placeholder="Nueva contraseña"><div class="actions"><button class="btn" id="update">Guardar</button></div>');$("update").onclick=()=>{if($("old").value!==password()||$("next").value.length<4)return alert("Verifica las contraseñas.");localStorage.setItem("sms_demo_password",$("next").value);close();admin()}}}
+function addFictionalFriend(){show('<h2>Nuevo amigo ficticio</h2><p>Este contacto se añadirá únicamente a este simulador.</p><input id="friendname" maxlength="40" placeholder="Nombre inventado"><label class="small"><input id="noreply" type="checkbox" checked style="width:auto;margin-right:8px">Mostrar aviso al pie: “El remitente no puede aceptar respuestas”</label><div class="actions"><button class="btn secondary" id="friendcancel">Cancelar</button><button class="btn" id="friendcreate">Añadir contacto</button></div>');$("friendcancel").onclick=()=>admin();$("friendcreate").onclick=()=>{let n=$("friendname").value.trim();if(!n)return alert("Escribe un nombre.");if(people.some(p=>p.name.toLowerCase()===n.toLowerCase()))return alert("Ya existe un contacto con ese nombre.");people.push({name:n,color:["#f6c832","#ec5ab5","#f79436","#a64de6"][people.length%4],generic:true,messages:[],noReply:$("noreply").checked});save();renderList();admin()}}
+function toast(title,msg){$("toast").innerHTML=`<div class="toast"><b>${esc(title)}</b>${esc(msg)}</div>`;setTimeout(()=>$("toast").innerHTML="",4500)}
+function schedule(i,text){unlockMessageAudio();let left=40;toast("Mensaje programado",`Llegará a ${people[i].name} en 40 segundos.`);timer=setInterval(async()=>{left--;if(left<=0){clearInterval(timer);timer=null;let time=new Date().toLocaleTimeString("es",{hour:"numeric",minute:"2-digit"});people[i].messages.push({text:text,time});save();renderList();if($("chat").classList.contains("active")&&current===i)renderChat();toast("Nuevo mensaje",`Mensaje recibido de ${people[i].name}.`);playMessageBeep();try{if("Notification"in window){if(Notification.permission==="default")await Notification.requestPermission();if(Notification.permission==="granted")new Notification("Mensaje nuevo · "+people[i].name,{body:text})}}catch(e){}}},1000)}
+$("newchat").onclick=()=>{show('<h2>Nuevo contacto</h2><input id="newname" placeholder="Nombre del contacto"><div class="actions"><button class="btn secondary" id="no">Cancelar</button><button class="btn" id="create">Crear</button></div>');$("no").onclick=close;$("create").onclick=()=>{let n=$("newname").value.trim();if(!n)return;people.push({name:n,color:["#f6c832","#ec5ab5","#f79436","#a64de6"][people.length%4],generic:false,messages:[]});save();renderList();close()}}
+renderList();
+</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}</script></body></html>
